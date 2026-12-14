@@ -3,6 +3,8 @@ import pandas as pd
 from audit.audit import AuditLogger
 from transform.silver.normalizer import Normalizer
 from transform.silver.validator import Validator
+from transform.gold.aggregator import Aggregator
+from transform.gold.metrics import Metrics
 
 from transform.silver.shot_zones import ShotZoneProcessor
 from transform.silver.schema import KEY_COLUMNS, ZONE_COLUMNS
@@ -13,6 +15,8 @@ class Transformer:
         self.normalizer = Normalizer(audit)
         self.validator = Validator(audit)
         self.shot_zones = ShotZoneProcessor(audit)
+        self.aggregator = Aggregator()
+        self.metrics = Metrics()
 
     def transform_silver(self, batch: pd.DataFrame) -> pd.DataFrame:
 
@@ -52,5 +56,16 @@ class Transformer:
             df[column] = df[column].astype("Int64")
 
         df = self.shot_zones.prioritize_original_regions(df)
+
+        return df
+
+    def transform_gold(self, batch: pd.DataFrame) -> pd.DataFrame:
+
+        df = self.aggregator.aggregate(batch)
+
+        if df.empty:
+            return df
+
+        df = self.metrics.calculate(df)
 
         return df
