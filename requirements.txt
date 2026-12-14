@@ -1,0 +1,9 @@
+pymongo
+pandas
+python-dotenv
+fastapi
+uvicorn
+motor
+pydantic
+requests
+matplotlib
